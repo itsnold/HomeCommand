@@ -1,0 +1,44 @@
+# Build output
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+
+# .NET / IDE
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+
+# Frontend dependencies and logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment and generated runtime config
+.env
+*.local
+controllersettings.json
+agentsettings.json
+pairing.txt
+logs/
+**/logs/
+
+# Publish/runtime leftovers
+*.pdb
+*.log
+*.tmp
+*.bak
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

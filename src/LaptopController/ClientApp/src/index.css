@@ -1,0 +1,213 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #0b1117;
+  color: #e5eefb;
+}
+
+#root {
+  height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(34, 197, 94, 0.26);
+}
+
+@layer components {
+  .hc-shell {
+    @apply h-screen overflow-hidden bg-[#080d12];
+  }
+
+  .hc-topbar {
+    @apply flex h-[68px] items-center justify-between gap-4 border-b border-slate-800 bg-[#0b1117] px-4;
+  }
+
+  .brand-mark {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-green-500/40 bg-green-500/10 text-green-400 shadow-[0_0_0_1px_rgba(34,197,94,0.06),0_10px_30px_rgba(0,0,0,0.25)];
+  }
+
+  .icon-rail {
+    @apply flex min-h-0 flex-col items-center gap-2 border-r border-slate-800 bg-[#070b10] px-2 py-4;
+  }
+
+  .rail-button {
+    @apply flex h-11 w-11 items-center justify-center rounded-xl border border-transparent text-slate-500 transition hover:border-slate-700 hover:bg-slate-900 hover:text-slate-200;
+  }
+
+  .rail-button-active {
+    @apply border-green-500/50 bg-green-500/10 text-green-300 shadow-[inset_3px_0_0_rgba(34,197,94,0.85)];
+  }
+
+  .session-pane {
+    @apply flex min-h-0 flex-col border-r border-slate-800 bg-[#0d141d];
+  }
+
+  .session-pane-head {
+    @apply flex shrink-0 items-center justify-between border-b border-slate-800 px-3 py-4;
+  }
+
+  .session-row {
+    @apply w-full rounded-lg border border-slate-800 bg-[#111a26] p-3 text-left transition hover:border-slate-600 hover:bg-[#142033];
+  }
+
+  .session-row-active {
+    @apply border-green-500/60 bg-green-950/20 shadow-[inset_3px_0_0_rgba(34,197,94,0.85)];
+  }
+
+  .activity-dock {
+    @apply mt-3 flex min-h-0 flex-1 flex-col border-t border-slate-800 px-3 py-3;
+  }
+
+  .event-row {
+    @apply flex gap-2 rounded-md border border-transparent px-1 py-1 text-xs hover:border-slate-800 hover:bg-slate-900/50;
+  }
+
+  .workspace {
+    @apply flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#101722] p-4;
+  }
+
+  .empty-pane {
+    @apply rounded-lg border border-dashed border-slate-800 bg-[#0b1117] p-3 text-sm text-slate-500;
+  }
+
+  .panel {
+    @apply rounded-lg border border-slate-800 bg-[#111a26] shadow-glow;
+  }
+
+  .panel-soft {
+    @apply rounded-lg border border-slate-800 bg-[#111a26];
+  }
+
+  .icon-btn {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#172033] text-slate-200 transition hover:border-signal hover:bg-[#1c2a3d] hover:text-white disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .text-btn {
+    @apply inline-flex h-9 items-center gap-2 rounded-lg border border-slate-700 bg-[#172033] px-3 text-sm text-slate-200 transition hover:border-signal hover:bg-[#1c2a3d] hover:text-white disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .primary-btn {
+    @apply inline-flex h-9 items-center gap-2 rounded-lg border border-green-700 bg-green-600 px-3 text-sm font-semibold text-white transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .danger-btn {
+    @apply inline-flex h-9 items-center gap-2 rounded-md border border-fail/50 bg-fail/10 px-3 text-sm text-rose-100 transition hover:bg-fail/20 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .field {
+    @apply h-9 min-w-0 rounded-lg border border-slate-700 bg-[#0b1117] px-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-green-500 focus:ring-2 focus:ring-green-500/10;
+  }
+
+  .textarea-field {
+    @apply min-h-24 w-full resize-y rounded-lg border border-slate-700 bg-[#0b1117] px-3 py-2 font-mono text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-green-500 focus:ring-2 focus:ring-green-500/10;
+  }
+
+  .chip {
+    @apply inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-ink-800 px-2 text-xs text-slate-300;
+  }
+
+  .mono-scroll {
+    scrollbar-color: #64748b #172033;
+    scrollbar-gutter: stable;
+  }
+
+  .mono-scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .mono-scroll::-webkit-scrollbar-track {
+    background: #172033;
+  }
+
+  .mono-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid #172033;
+    border-radius: 999px;
+    background: #64748b;
+  }
+
+  .scroll-region {
+    @apply min-h-0 overflow-auto mono-scroll;
+  }
+
+  .table-head {
+    @apply sticky top-0 z-10 border-b border-line bg-ink-850 text-xs uppercase tracking-[0.16em] text-slate-500;
+  }
+
+  .table-row {
+    @apply border-b border-line/80 bg-ink-900 transition hover:bg-ink-850;
+  }
+
+  .section-shell {
+    @apply min-h-0 flex-1 overflow-hidden;
+  }
+
+  .terminal-panel {
+    @apply flex min-h-0 flex-col overflow-hidden rounded-md border border-slate-700 bg-[#050a0f] shadow-glow;
+  }
+
+  .terminal-titlebar {
+    @apply flex shrink-0 items-center justify-between border-b border-slate-800 bg-[#0b1117] px-3 py-2;
+  }
+
+  .terminal-output {
+    @apply min-h-0 flex-1 overflow-auto bg-[#050a0f] mono-scroll;
+  }
+
+  .terminal-entry {
+    @apply border-b border-slate-800/80 px-4 py-3 transition hover:bg-slate-900/55;
+  }
+
+  .terminal-entry-active {
+    @apply bg-green-950/20 ring-1 ring-inset ring-green-500/30;
+  }
+
+  .terminal-prompt {
+    @apply font-mono text-xs font-semibold text-green-400;
+  }
+
+  .terminal-pre {
+    @apply mt-2 whitespace-pre-wrap break-words font-mono text-[13px] leading-6 text-slate-200;
+  }
+
+  .terminal-input {
+    @apply h-11 min-w-0 flex-1 border-0 bg-transparent font-mono text-sm text-slate-100 outline-none placeholder:text-slate-600;
+  }
+
+  .session-card {
+    @apply rounded-md border border-line bg-ink-850 p-3;
+  }
+
+  .task-card {
+    @apply flex items-center justify-between rounded-md border border-line bg-ink-850 p-3 text-left transition hover:border-signal hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+}
