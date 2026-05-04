@@ -6,13 +6,12 @@ public sealed class AgentSettings
 {
     public string AgentId { get; set; } = "";
     public string SharedSecret { get; set; } = "";
-    public string ControllerUrl { get; set; } = "https://irritable-sulfate-dispatch.ngrok-free.dev";
+    public string ControllerUrl { get; set; } = "https://your-static-ngrok-domain.ngrok-free.dev";
     public int PollSeconds { get; set; } = 3;
-    public string TrustedDeleteRoot { get; set; } = "";
     public List<string> AllowedRoots { get; set; } = [];
     public string LogDirectory { get; set; } = "";
 
-    public static AgentSettings CreateDefault(string controllerUrl, string? trustedDeleteRoot = null)
+    public static AgentSettings CreateDefault(string controllerUrl)
     {
         var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -25,9 +24,7 @@ public sealed class AgentSettings
             SharedSecret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
             ControllerUrl = controllerUrl.TrimEnd('/'),
             PollSeconds = 3,
-            TrustedDeleteRoot = trustedDeleteRoot ?? "",
             AllowedRoots = new List<string> { userProfile, desktop, downloads, temp }
-                .Concat(string.IsNullOrWhiteSpace(trustedDeleteRoot) ? [] : new[] { trustedDeleteRoot })
                 .Where(path => !string.IsNullOrWhiteSpace(path))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList(),

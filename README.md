@@ -77,7 +77,6 @@ HOMECOMMAND_CONTROLLER_URL=https://your-static-ngrok-domain.ngrok-free.dev
 HOMECOMMAND_WEB_URL=http://127.0.0.1:6767
 HOMECOMMAND_AGENT_LISTEN_URL=http://127.0.0.1:8787
 HOMECOMMAND_AGENT_PORT=8787
-HOMECOMMAND_TRUSTED_DELETE_ROOT=%USERPROFILE%
 HOMECOMMAND_POLL_SECONDS=3
 ```
 
@@ -257,10 +256,11 @@ Build-time defaults live here:
 src/HomeAgent/AgentBuildConfig.cs
 ```
 
-For this setup, `AgentBuildConfig.cs` should match your root `.env`:
+`AgentBuildConfig.cs` reads these root `.env` values when they are loaded into the shell before publishing or first run:
 
 ```text
 HOMECOMMAND_CONTROLLER_URL=https://your-static-ngrok-domain.ngrok-free.dev
+HOMECOMMAND_POLL_SECONDS=3
 ```
 
 Already-initialized agent settings live here:
@@ -355,6 +355,15 @@ If only one agent is paired, you can type remote commands directly in the contro
 | `kill-process --pid <pid>` | Kills a process by PID. |
 | `kill-process --name <name> [--force] [--tree]` | Kills matching process names. |
 
+### Shell
+
+| Command | Description |
+| --- | --- |
+| `powershell <powershell-command>` | Runs a PowerShell command and returns output. |
+| `cmd <cmd-command>` | Runs a cmd.exe command and returns output. |
+
+Shell commands are capped at 180 seconds.
+
 ### Clipboard
 
 | Command | Description |
@@ -390,9 +399,9 @@ upload ".\local.txt" "C:\Users\Angelo\Downloads\local.txt" --overwrite
 | HMAC auth | Agent requests use shared-secret HMAC-SHA256 verification. |
 | Timestamp/nonce checks | Helps reject stale or replayed requests. |
 | Allowed roots | File commands are restricted by `agentsettings.json`. |
-| Delete guard rails | Deletes have extra checks, especially outside trusted roots. |
+| Delete guard rails | Sensitive system paths and root paths are blocked. |
 | Hash checks | Upload/download payloads include SHA256 checks. |
-| No generic shell endpoint | Commands are built-ins, not arbitrary PowerShell text. |
+| Shell timeout | `powershell`, `cmd`, and waited `run` commands are capped at 180 seconds. |
 
 Still, do not leave this exposed forever like it is a production service. It is a lab tool. Treat it like one.
 
@@ -430,7 +439,7 @@ LaptopController.exe --init --agent-id agent-xxxxxxxxxxxx --shared-secret <base6
 Explicit agent init:
 
 ```powershell
-HomeAgent.exe --init --controller-url https://example.ngrok-free.app --trusted-delete-root "%USERPROFILE%"
+HomeAgent.exe --init --controller-url https://example.ngrok-free.app
 ```
 
 Custom controller listen URL:

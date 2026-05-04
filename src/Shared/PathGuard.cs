@@ -4,19 +4,17 @@ namespace HomeCommandAgent.Shared;
 
 public sealed class PathGuard
 {
-    private readonly string _trustedDeleteRoot;
     private readonly IReadOnlyList<string> _allowedRoots;
     private readonly IReadOnlyList<string> _sensitiveRoots;
     private readonly IReadOnlyList<string> _sensitiveExactPaths;
     private readonly StringComparison _comparison;
 
-    public PathGuard(IEnumerable<string> allowedRoots, string? trustedDeleteRoot = null)
+    public PathGuard(IEnumerable<string> allowedRoots)
     {
         _comparison = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
 
-        _trustedDeleteRoot = NormalizeOptionalRoot(trustedDeleteRoot);
         _allowedRoots = allowedRoots
             .Where(path => !string.IsNullOrWhiteSpace(path))
             .Select(NormalizeRoot)
@@ -51,20 +49,6 @@ public sealed class PathGuard
             throw new UnauthorizedAccessException($"Refusing to delete sensitive root path: {fullPath}");
         }
 
-        if (!force && (string.IsNullOrWhiteSpace(_trustedDeleteRoot) || !IsUnder(fullPath, _trustedDeleteRoot)))
-        {
-            throw new UnauthorizedAccessException("Delete outside the trusted delete root requires --force.");
-        }
-    }
-
-    public bool IsUnderTrustedDeleteRoot(string path)
-    {
-        if (string.IsNullOrWhiteSpace(_trustedDeleteRoot))
-        {
-            return false;
-        }
-
-        return IsUnder(NormalizeFullPath(path), _trustedDeleteRoot);
     }
 
     private IEnumerable<string> BuildSensitiveRoots()
@@ -115,9 +99,6 @@ public sealed class PathGuard
             .Equals(
                 NormalizeFullPath(right).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
                 _comparison);
-
-    private static string NormalizeOptionalRoot(string? path) =>
-        string.IsNullOrWhiteSpace(path) ? "" : NormalizeRoot(path);
 
     private static string NormalizeRoot(string path) => EnsureTrailingSeparator(NormalizeFullPath(path));
 

@@ -185,6 +185,32 @@ internal sealed class ControllerState
         return results;
     }
 
+    public int ClearResults(string? agentId = null)
+    {
+        var commandIds = _results.Keys
+            .Where(commandId => agentId is null ||
+                (_resultAgents.TryGetValue(commandId, out var owner) &&
+                 owner.Equals(agentId, StringComparison.Ordinal)))
+            .ToList();
+
+        var removed = 0;
+        foreach (var commandId in commandIds)
+        {
+            if (_results.TryRemove(commandId, out _))
+            {
+                removed++;
+            }
+
+            _resultAgents.TryRemove(commandId, out _);
+            _pendingDownloads.TryRemove(commandId, out _);
+        }
+
+        _logger.Info(agentId is null
+            ? $"Cleared {removed} retained results."
+            : $"Cleared {removed} retained results for {agentId}.");
+        return removed;
+    }
+
     private static void SaveDownload(string localPath, FileTransferPayload payload)
     {
         var bytes = Convert.FromBase64String(payload.Base64Content);

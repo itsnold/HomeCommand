@@ -172,35 +172,51 @@ textarea {
   }
 
   .terminal-panel {
-    @apply flex min-h-0 flex-col overflow-hidden rounded-md border border-slate-700 bg-[#050a0f] shadow-glow;
+    @apply flex min-h-0 flex-col overflow-hidden rounded-none border border-slate-800 bg-black shadow-none;
   }
 
   .terminal-titlebar {
-    @apply flex shrink-0 items-center justify-between border-b border-slate-800 bg-[#0b1117] px-3 py-2;
+    @apply flex shrink-0 items-center justify-between border-b border-slate-800 bg-[#070707] px-3 py-2;
   }
 
   .terminal-output {
-    @apply min-h-0 flex-1 overflow-auto bg-[#050a0f] mono-scroll;
+    @apply min-h-0 flex-1 overflow-auto bg-black font-mono mono-scroll;
   }
 
   .terminal-entry {
-    @apply border-b border-slate-800/80 px-4 py-3 transition hover:bg-slate-900/55;
+    @apply border-0 px-4 py-2 transition hover:bg-white/[0.03];
   }
 
   .terminal-entry-active {
-    @apply bg-green-950/20 ring-1 ring-inset ring-green-500/30;
+    @apply bg-white/[0.04] ring-0;
   }
 
   .terminal-prompt {
-    @apply font-mono text-xs font-semibold text-green-400;
+    @apply font-mono text-sm font-semibold text-green-400;
+  }
+
+  .terminal-command-line {
+    @apply flex min-w-0 items-baseline gap-2 font-mono text-sm leading-6;
+  }
+
+  .terminal-command-text {
+    @apply min-w-0 flex-1 break-words text-slate-100;
+  }
+
+  .terminal-status-ok {
+    @apply shrink-0 font-mono text-xs text-green-500;
+  }
+
+  .terminal-status-fail {
+    @apply shrink-0 font-mono text-xs text-red-400;
   }
 
   .terminal-pre {
-    @apply mt-2 whitespace-pre-wrap break-words font-mono text-[13px] leading-6 text-slate-200;
+    @apply m-0 whitespace-pre-wrap break-words pl-5 font-mono text-[13px] leading-6 text-slate-300;
   }
 
   .terminal-input {
-    @apply h-11 min-w-0 flex-1 border-0 bg-transparent font-mono text-sm text-slate-100 outline-none placeholder:text-slate-600;
+    @apply h-11 min-w-0 flex-1 border-0 bg-transparent font-mono text-sm text-slate-100 outline-none placeholder:text-slate-700;
   }
 
   .session-card {

@@ -7,10 +7,10 @@ import {
   FiChevronRight as ChevronRight,
   FiCircle as Circle,
   FiClipboard as ClipboardIcon,
+  FiCornerDownRight as CornerDownRight,
   FiCopy as Copy,
   FiDownload as Download,
   FiExternalLink as ExternalLink,
-  FiSend as Send,
   FiArrowRight as ArrowRight,
   FiFileText as FileText,
   FiFolder as Folder,
@@ -297,6 +297,20 @@ export default function App() {
     }
   }
 
+  async function clearConsole() {
+    if (!selectedAgentId) return;
+    try {
+      await api<{ cleared: number }>(`/ui/api/results?agentId=${encodeURIComponent(selectedAgentId)}`, {
+        method: "DELETE"
+      });
+      setResults([]);
+      setSelectedResultId("");
+      notify("Console logs cleared.", "ok");
+    } catch (error) {
+      notify(errorMessage(error), "fail");
+    }
+  }
+
   async function runQuick(command: string) {
     setCommandText(command);
     if (command === "ps") {
@@ -472,7 +486,7 @@ export default function App() {
       runArgs.trim() ? `--args ${quoteArg(runArgs.trim())}` : "",
       runCwd.trim() ? `--cwd ${quoteArg(runCwd.trim())}` : "",
       "--wait",
-      "--timeout 60"
+      "--timeout 180"
     ].filter(Boolean).join(" ");
     try {
       await queue(command);
@@ -761,10 +775,14 @@ export default function App() {
                     <h3 className="font-semibold text-white">Console</h3>
                     <p className="font-mono text-xs text-slate-500">{selectedAgent?.hostname || selectedAgentId || "no-session"}</p>
                   </div>
-                  <button className="text-btn" onClick={() => loadResults()} disabled={!canUseAgent}>
-                    <RefreshCw className="h-4 w-4" />
-                    Refresh
-                  </button>
+                  <div className="flex gap-2">
+                    <button className="icon-btn" onClick={clearConsole} disabled={!canUseAgent} title="Clear console logs">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                    <button className="icon-btn" onClick={() => loadResults()} disabled={!canUseAgent} title="Refresh console">
+                      <RefreshCw className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
                 <ResultStream
                   results={results}
@@ -772,7 +790,7 @@ export default function App() {
                   pendingCommands={pendingCommands}
                   onSelect={setSelectedResultId}
                 />
-                <form className="flex shrink-0 items-center gap-2 border-t border-slate-800 bg-[#0b1117] px-3 py-2" onSubmit={submitCommand}>
+                <form className="flex shrink-0 items-center gap-2 border-t border-slate-800 bg-black px-3 py-2" onSubmit={submitCommand}>
                   <span className="terminal-prompt">{selectedAgent?.hostname || "agent"} &gt;</span>
                   <input
                     className="terminal-input"
@@ -784,7 +802,7 @@ export default function App() {
                     disabled={!canUseAgent}
                   />
                   <button className="primary-btn" type="submit" disabled={!canUseAgent}>
-                    <Send className="h-4 w-4" />
+                    <CornerDownRight className="h-4 w-4" />
                     Send
                   </button>
                 </form>
@@ -1036,23 +1054,35 @@ function ResultStream({
   pendingCommands: Record<string, string>;
   onSelect: (id: string) => void;
 }) {
+  const outputRef = useRef<HTMLDivElement>(null);
+  const orderedResults = useMemo(
+    () => [...results].sort((left, right) => new Date(left.finishedAt).getTime() - new Date(right.finishedAt).getTime()),
+    [results]
+  );
+
+  useEffect(() => {
+    const output = outputRef.current;
+    if (output) {
+      output.scrollTop = output.scrollHeight;
+    }
+  }, [orderedResults.length]);
+
   return (
-    <div className="terminal-output">
+    <div className="terminal-output" ref={outputRef}>
       {results.length === 0 ? (
         <div className="p-4 font-mono text-sm text-slate-500">No task output yet. Queue a command to begin.</div>
-      ) : results.map((result) => (
+      ) : orderedResults.map((result) => (
         <article
           key={result.commandId}
           className={`terminal-entry cursor-pointer ${selectedId === result.commandId ? "terminal-entry-active" : ""}`}
           onClick={() => onSelect(result.commandId)}
         >
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="terminal-command-line">
             <span className="terminal-prompt">$</span>
-            <span className="min-w-0 truncate font-mono text-sm font-semibold text-slate-100">{commandLabel(result, pendingCommands)}</span>
-            <span className={`ml-auto rounded px-2 py-0.5 text-[11px] ${result.success ? "bg-green-500/10 text-green-300" : "bg-red-500/10 text-red-300"}`}>
-              {result.success ? "ok" : "failed"} / exit {result.exitCode}
+            <span className="terminal-command-text">{commandLabel(result, pendingCommands)}</span>
+            <span className={result.success ? "terminal-status-ok" : "terminal-status-fail"}>
+              [{result.success ? "ok" : "failed"}:{result.exitCode}]
             </span>
-            <span className="font-mono text-xs text-slate-600">{new Date(result.finishedAt).toLocaleTimeString()}</span>
           </div>
           <pre className="terminal-pre">{resultText(result)}</pre>
         </article>
@@ -1198,7 +1228,7 @@ function RunPanel({
   return (
     <form className="panel p-4" onSubmit={onSubmit}>
       <h3 className="font-semibold text-white">Launch Program</h3>
-      <p className="mt-1 text-sm text-slate-500">Start an approved executable and wait up to 60 seconds.</p>
+      <p className="mt-1 text-sm text-slate-500">Start an approved executable and wait up to 180 seconds.</p>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <input className="field font-mono md:col-span-2" value={runPath} onChange={(event) => setRunPath(event.target.value)} placeholder="Path to executable" />
         <input className="field font-mono" value={runArgs} onChange={(event) => setRunArgs(event.target.value)} placeholder="Arguments" />

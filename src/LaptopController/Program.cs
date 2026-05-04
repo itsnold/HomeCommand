@@ -88,6 +88,9 @@ app.MapGet("/ui/api/results/{commandId}", IResult (string commandId) =>
         : Results.Json(result, JsonDefaults.Options);
 });
 
+app.MapDelete("/ui/api/results", (string? agentId) =>
+    Results.Json(new { cleared = state.ClearResults(agentId) }, JsonDefaults.Options));
+
 app.MapPost("/ui/api/commands", async (HttpContext context) =>
 {
     var request = await context.Request.ReadFromJsonAsync<QueueCommandRequest>(JsonDefaults.Options);
@@ -211,7 +214,7 @@ _ = Task.Run(consoleLoop.RunAsync);
 
 Console.WriteLine($"Controller listening on {string.Join(", ", listenUrls)}");
 Console.WriteLine("Web UI: http://127.0.0.1:6767");
-Console.WriteLine("Expose it with ngrok, for example: ngrok http --url=irritable-sulfate-dispatch.ngrok-free.dev 8787");
+Console.WriteLine($"Expose it with ngrok, for example: ngrok http --url={Environment.GetEnvironmentVariable("HOMECOMMAND_NGROK_DOMAIN") ?? "your-static-ngrok-domain.ngrok-free.dev"} {Environment.GetEnvironmentVariable("HOMECOMMAND_AGENT_PORT") ?? "8787"}");
 Console.WriteLine(settings.Agents.Count == 0
     ? "No agents are paired yet. Type help, then use pair <agentId> <sharedSecret> when ready."
     : "Type help for commands. If only one agent is configured, remote commands can be typed directly.");

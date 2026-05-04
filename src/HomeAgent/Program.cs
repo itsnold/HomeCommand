@@ -10,12 +10,12 @@ if (options.Init)
     var controllerUrl = options.ControllerUrl ?? AgentBuildConfig.ControllerUrl;
     if (string.IsNullOrWhiteSpace(controllerUrl))
     {
-        Console.Error.WriteLine("Set AgentBuildConfig.ControllerUrl or use --init --controller-url https://irritable-sulfate-dispatch.ngrok-free.dev.");
+        Console.Error.WriteLine("Set HOMECOMMAND_CONTROLLER_URL or use --init --controller-url https://your-static-ngrok-domain.ngrok-free.dev.");
         return 2;
     }
 
     Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);
-    var settings = CreateConfiguredSettings(controllerUrl, options.TrustedDeleteRoot ?? AgentBuildConfig.TrustedDeleteRoot);
+    var settings = CreateConfiguredSettings(controllerUrl);
     await File.WriteAllTextAsync(configPath, JsonSerializer.Serialize(settings, JsonDefaults.Options));
 
     WritePairingInfo(configPath, settings);
@@ -32,7 +32,7 @@ if (!File.Exists(configPath))
     }
 
     Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);
-    var settings = CreateConfiguredSettings(AgentBuildConfig.ControllerUrl, AgentBuildConfig.TrustedDeleteRoot);
+    var settings = CreateConfiguredSettings(AgentBuildConfig.ControllerUrl);
     await File.WriteAllTextAsync(configPath, JsonSerializer.Serialize(settings, JsonDefaults.Options));
     WritePairingInfo(configPath, settings);
 }
@@ -57,7 +57,7 @@ var logDir = string.IsNullOrWhiteSpace(agentSettings.LogDirectory)
 var logger = new FileLogger(logDir, "agent");
 using var httpClient = new HttpClient
 {
-    Timeout = TimeSpan.FromSeconds(60)
+    Timeout = TimeSpan.FromSeconds(180)
 };
 
 var executor = new CommandExecutor(agentSettings, new WindowsClipboardService(), httpClient, logger);
@@ -72,9 +72,9 @@ logger.Info($"Agent {agentSettings.AgentId} started.");
 await agent.RunAsync();
 return 0;
 
-static AgentSettings CreateConfiguredSettings(string controllerUrl, string? trustedDeleteRoot)
+static AgentSettings CreateConfiguredSettings(string controllerUrl)
 {
-    var settings = AgentSettings.CreateDefault(controllerUrl, trustedDeleteRoot);
+    var settings = AgentSettings.CreateDefault(controllerUrl);
     settings.PollSeconds = AgentBuildConfig.PollSeconds;
 
     if (!string.IsNullOrWhiteSpace(AgentBuildConfig.AgentId))
@@ -119,14 +119,12 @@ internal sealed class CliOptions
     public bool Init { get; private init; }
     public string? ConfigPath { get; private init; }
     public string? ControllerUrl { get; private init; }
-    public string? TrustedDeleteRoot { get; private init; }
 
     public static CliOptions Parse(string[] args)
     {
         var init = false;
         string? configPath = null;
         string? controllerUrl = null;
-        string? trustedDeleteRoot = null;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -141,9 +139,6 @@ internal sealed class CliOptions
                 case "--controller-url":
                     controllerUrl = RequireValue(args, ref i, "--controller-url");
                     break;
-                case "--trusted-delete-root":
-                    trustedDeleteRoot = RequireValue(args, ref i, "--trusted-delete-root");
-                    break;
             }
         }
 
@@ -151,8 +146,7 @@ internal sealed class CliOptions
         {
             Init = init,
             ConfigPath = configPath,
-            ControllerUrl = controllerUrl,
-            TrustedDeleteRoot = trustedDeleteRoot
+            ControllerUrl = controllerUrl
         };
     }
 
